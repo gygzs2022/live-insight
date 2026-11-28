@@ -1,0 +1,12 @@
+# 根目录保护（部署到项目根 .htaccess，用于「把文档根指错到项目根」时的兜底）
+#
+#   ⚠️ 正确做法：Web 文档根必须指向 public/ 目录。
+#   本文件只是防止误配置时 app/、storage/、database/ 被直接下载。
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

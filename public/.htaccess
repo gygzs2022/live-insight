@@ -1,0 +1,52 @@
+# Apache 前置配置（部署到 public/.htaccess）
+#
+# 作用：
+#   1. 所有请求转发到单入口 index.php
+#   2. 禁止下载隐藏文件、备份文件、编辑器临时文件
+#   3. 关闭目录列表
+#
+# 若服务器不允许 AllowOverride，请把下面内容写进虚拟主机配置的 <Directory> 段。
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 安装向导：/install 与 /install/ 都指向 install.php（装完该文件会被删除）
+    RewriteRule ^install/?$ install.php [L]
+
+    # 已存在的文件/目录直接返回（静态资源）
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 其余全部交给单入口
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    # 隐藏文件（.git、.env、.htaccess 本身）与备份/临时文件
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+    <FilesMatch "\.(bak|old|orig|save|swp|swo|tmp|log|sql|md|json|lock)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+Options -Indexes
+DirectoryIndex index.php
+
+# 静态资源缓存策略（带版本号查询串，可长缓存）
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+</IfModule>
+
+# 兜底安全响应头（PHP 也会输出，双保险）
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "same-origin"
+</IfModule>

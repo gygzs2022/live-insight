@@ -1,0 +1,25 @@
+# 运行时配置（含数据库口令与 secret_key，切勿提交）
+app/config/config.php
+
+# 运行数据
+storage/logs/*
+storage/imports/*
+storage/exports/*
+storage/tmp/*
+storage/reports/*
+storage/uploads/*
+storage/locks/*
+storage/inbox/*
+storage/install.lock
+!storage/**/.gitkeep
+
+# 安装包与备份
+*.zip
+*.bak
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# 依赖（本项目无 composer，预留）
+/vendor/
